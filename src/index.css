@@ -1,10 +1,13 @@
-@import "tailwindcss";
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* 全局 reset 必须在 Tailwind 之前，否则会覆盖工具类 */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 }
+
+@import "tailwindcss";
 
 :root {
   /* 品牌配色 */
