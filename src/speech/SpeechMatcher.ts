@@ -66,25 +66,43 @@ function matchChinese(recognized: string, target: string): boolean {
   return false
 }
 
-/** 英文匹配：忽略大小写 + Levenshtein 相似度 + 包含匹配 */
+/** 英文匹配：忽略大小写 + Levenshtein 相似度 + 整词包含匹配 */
 function matchEnglish(recognized: string, target: string): boolean {
   const clean = recognized.toLowerCase().trim()
   const b = target.toLowerCase().trim()
 
-  // 0. 整句包含目标词（ASR 可能返回 "the bed" 之类的句子）
-  if (clean.includes(b)) return true
+  // 忽略过短的识别文本（ASR 中间状态的单字母碎片）
+  if (clean.length < 2) return false
 
+  // 按空格拆词，逐词匹配
   const words = clean.split(/\s+/)
 
-  // 短词（≤4字母）用更宽松的阈值，长词正常
-  const threshold = b.length <= 4 ? 0.55 : 0.7
+  for (const word of words) {
+    // 精确匹配（忽略大小写）
+    if (word === b) return true
+  }
+
+  // 整词包含匹配：目标词必须作为独立单词出现（前后是边界或空格）
+  // 防止 "bed" 被 "embed" 命中、"at" 被 "cat" 命中
+  const wordBoundary = new RegExp(`\\b${escapeRegex(b)}\\b`)
+  if (wordBoundary.test(clean)) return true
+
+  // 相似度匹配：阈值根据词长调整
+  // 3 字母: 0.6 (允许 1 编辑)，4 字母: 0.65，5+ 字母: 0.7
+  const threshold = b.length <= 3 ? 0.6 : b.length <= 4 ? 0.65 : 0.7
 
   for (const word of words) {
-    if (word === b) return true
+    // 识别词和目标词长度差太大时跳过（避免 "a" 模糊匹配 "apple"）
+    if (Math.abs(word.length - b.length) > 2) continue
     const similarity = 1 - levenshtein(word, b) / Math.max(word.length, b.length)
     if (similarity >= threshold) return true
   }
   return false
+}
+
+/** 转义正则特殊字符 */
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 /** Levenshtein 编辑距离 */
