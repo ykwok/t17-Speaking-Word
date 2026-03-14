@@ -75,8 +75,9 @@ export class GameEngine {
 
   /** 根据文字弹出气球（语音识别匹配成功时调用） */
   popBalloonByText(text: string): BalloonData | null {
+    const h = this.canvas.height / (window.devicePixelRatio || 1)
     const balloon = this.balloons.find(
-      (b) => b.state === 'rising' && b.text === text,
+      (b) => b.state === 'rising' && b.text === text && b.y < h, // 必须已进入可见区域
     )
     if (balloon) {
       balloon.state = 'popping'
@@ -111,9 +112,10 @@ export class GameEngine {
     }
   }
 
-  /** 获取当前活跃气球列表（供外部读取） */
+  /** 获取当前可见的活跃气球列表（供语音匹配读取） */
   getActiveBalloons(): BalloonData[] {
-    return this.balloons.filter((b) => b.state === 'rising')
+    const h = this.canvas.height / (window.devicePixelRatio || 1)
+    return this.balloons.filter((b) => b.state === 'rising' && b.y < h)
   }
 
   private loop = (now: number) => {

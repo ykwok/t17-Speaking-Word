@@ -112,7 +112,8 @@ export class SplitScreenEngine {
   /** 弹出指定玩家的气球（独立模式） */
   popBalloonForPlayer(text: string, playerId: PlayerId): BalloonData | null {
     const balloons = playerId === 'p1' ? this.p1Balloons : this.p2Balloons
-    const balloon = balloons.find((b) => b.state === 'rising' && b.text === text)
+    const h = this.canvas.height / (window.devicePixelRatio || 1)
+    const balloon = balloons.find((b) => b.state === 'rising' && b.text === text && b.y < h)
     if (balloon) {
       balloon.state = 'popping'
       this.particles.push(...spawnParticles(balloon))
@@ -124,7 +125,8 @@ export class SplitScreenEngine {
 
   /** 弹出共享气球（抢答模式），并短暂变色标记归属 */
   popSharedBalloon(text: string, playerId: PlayerId): BalloonData | null {
-    const balloon = this.sharedBalloons.find((b) => b.state === 'rising' && b.text === text)
+    const h = this.canvas.height / (window.devicePixelRatio || 1)
+    const balloon = this.sharedBalloons.find((b) => b.state === 'rising' && b.text === text && b.y < h)
     if (balloon) {
       // 标记归属颜色
       const playerColor = playerId === 'p1' ? '#3B82F6' : '#F97316'
