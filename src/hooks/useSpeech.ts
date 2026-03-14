@@ -25,7 +25,10 @@ export function useSpeech({ mode, getTargets, onMatch, autoStart = true }: UseSp
   const [debugLog, setDebugLog] = useState<DebugRecognition[]>([])
   const recentMatches = useRef<Map<string, number>>(new Map())
 
-  const handleResult = useCallback((result: { text: string; fullText: string }) => {
+  /** 已在当前 utterance 的 fullText 中消费过的词，避免累积文本重复匹配 */
+  const consumedInUtterance = useRef<Set<string>>(new Set())
+
+  const handleResult = useCallback((result: { text: string; fullText: string; isFinal: boolean }) => {
     const targets = getTargets()
     const now = Date.now()
 
@@ -34,9 +37,11 @@ export function useSpeech({ mode, getTargets, onMatch, autoStart = true }: UseSp
       if (now - ts > MATCH_COOLDOWN) recentMatches.current.delete(key)
     }
 
-    const availableTargets = targets.filter((t) => !recentMatches.current.has(t))
+    const availableTargets = targets.filter(
+      (t) => !recentMatches.current.has(t) && !consumedInUtterance.current.has(t),
+    )
 
-    // 增量 + 全文双重匹配
+    // 先用增量文本匹配（优先，不会重复），再用完整文本
     const matched = matchSpeech(result.text, availableTargets, mode)
       ?? matchSpeech(result.fullText, availableTargets, mode)
 
@@ -51,7 +56,13 @@ export function useSpeech({ mode, getTargets, onMatch, autoStart = true }: UseSp
 
     if (matched) {
       recentMatches.current.set(matched, now)
+      consumedInUtterance.current.add(matched) // 标记为已消费
       onMatch(matched)
+    }
+
+    // utterance 最终确认后，重置消费记录
+    if (result.isFinal) {
+      consumedInUtterance.current.clear()
     }
   }, [mode, getTargets, onMatch])
 

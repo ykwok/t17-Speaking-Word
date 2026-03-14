@@ -46,8 +46,11 @@ export function useBattleSpeech({
   const lastClassifyTime = useRef(0)
   const latestSpeaker = useRef<SpeakerResult>({ speaker: 'unknown', confidence: 0, similarities: { p1: 0, p2: 0 } })
 
+  /** 已在当前 utterance 中消费过的词 */
+  const consumedInUtterance = useRef<Set<string>>(new Set())
+
   /** ASR 识别结果处理 */
-  const handleResult = useCallback((result: { text: string; fullText: string }) => {
+  const handleResult = useCallback((result: { text: string; fullText: string; isFinal: boolean }) => {
     const now = Date.now()
 
     for (const [key, ts] of recentMatches.current) {
@@ -57,9 +60,10 @@ export function useBattleSpeech({
     const speaker = latestSpeaker.current.speaker
     if (speaker === 'unknown') return
 
-    const p1Targets = getP1Targets().filter((t) => !recentMatches.current.has(`p1:${t}`))
-    const p2Targets = getP2Targets().filter((t) => !recentMatches.current.has(`p2:${t}`))
-    const sharedTargets = getSharedTargets().filter((t) => !recentMatches.current.has(`shared:${t}`))
+    const consumed = consumedInUtterance.current
+    const p1Targets = getP1Targets().filter((t) => !recentMatches.current.has(`p1:${t}`) && !consumed.has(t))
+    const p2Targets = getP2Targets().filter((t) => !recentMatches.current.has(`p2:${t}`) && !consumed.has(t))
+    const sharedTargets = getSharedTargets().filter((t) => !recentMatches.current.has(`shared:${t}`) && !consumed.has(t))
 
     const allTargets = [...new Set([
       ...(speaker === 'p1' ? p1Targets : []),
@@ -73,12 +77,17 @@ export function useBattleSpeech({
     if (matched) {
       const cooldownKey = sharedTargets.includes(matched) ? `shared:${matched}` : `${speaker}:${matched}`
       recentMatches.current.set(cooldownKey, now)
+      consumed.add(matched)
       onMatch({
         text: matched,
         speaker,
         confidence: latestSpeaker.current.confidence,
         timestamp: performance.now(),
       })
+    }
+
+    if (result.isFinal) {
+      consumed.clear()
     }
   }, [mode, getP1Targets, getP2Targets, getSharedTargets, onMatch])
 
