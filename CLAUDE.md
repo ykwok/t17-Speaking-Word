@@ -2,10 +2,10 @@
 
 ## 项目概述
 
-一款面向儿童的网页端识字小游戏。彩色气球从屏幕底部向上飘动，气球上显示汉字或英文单词，玩家通过语音朗读内容，识别正确后气球炸开并获得积分。
+面向 3-10 岁儿童的网页端语音识字游戏。彩色气球从屏幕底部向上飘动，气球上显示汉字或英文单词，玩家大声朗读内容，语音识别匹配成功后气球炸开并获得积分。
 
 **目标用户**：3-10 岁儿童及其家长
-**核心价值**：通过游戏化的方式让孩子在玩中学习汉字和英文单词
+**核心价值**：游戏化学习汉字和英文单词，支持家长自定义词库巩固课堂所学
 
 ---
 
@@ -13,13 +13,13 @@
 
 | 层级 | 技术选型 | 说明 |
 |------|----------|------|
-| 框架 | React 18 + TypeScript | Vite 构建 |
-| 游戏渲染 | Canvas 2D | 气球动画、粒子爆炸特效、文字渲染 |
-| 语音识别 | 豆包语音流式识别大模型 2.0 | 火山引擎 Volcengine ASR，WebSocket 流式接入 |
-| 状态管理 | Zustand | 轻量级，适合游戏状态 |
-| 样式 | TailwindCSS | 用于 UI 层（菜单、设置面板等非 Canvas 部分） |
-| 音效 | Howler.js | 气球爆炸音效、背景音乐、正确/错误提示音 |
-| 部署 | Vercel / Cloudflare Pages | 静态部署，语音 API 走后端代理 |
+| 框架 | React 19 + TypeScript 5.9 | Vite 7 构建 |
+| 游戏渲染 | Canvas 2D | 立体气球、多形状粒子爆炸、多层背景 |
+| 语音识别 | 豆包语音大模型 v3 | 火山引擎 ASR，WebSocket 流式，Vite 插件内置代理 |
+| 状态管理 | Zustand 5 | gameStore（单人）+ battleStore（对战） |
+| 样式 | TailwindCSS 4 | UI 层样式（注意：padding 类在本项目中不生效，用 inline style 替代） |
+| 字体 | ZCOOL KuaiLe + Nunito + Noto Sans SC | Google Fonts，Canvas 字体需预加载 |
+| 音效 | Web Audio API | 合成音效（howler 已安装但未充分使用） |
 
 ---
 
@@ -27,409 +27,236 @@
 
 ```
 balloon-literacy/
-├── CLAUDE.md                    # 本文件 - 项目规格说明
-├── TASKS.md                     # 任务追踪
+├── CLAUDE.md                       # 本文件
+├── TASKS.md                        # 任务追踪
+├── UI_DESIGN_SPEC.md               # UI 设计规范（配色/字体/组件/动效）
+├── UI_CONCEPT_PREVIEW.html         # 可交互的 UI 概念预览
+├── README.md                       # 项目说明（中文）
+├── README_EN.md                    # 项目说明（英文）
 ├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── tailwind.config.js
-├── index.html
-├── public/
-│   ├── fonts/                   # 中文字体（可选自定义）
-│   ├── sounds/                  # 音效资源
-│   │   ├── pop.mp3              # 气球爆炸
-│   │   ├── correct.mp3          # 答对提示
-│   │   ├── wrong.mp3            # 答错提示
-│   │   └── bgm.mp3              # 背景音乐
-│   └── images/                  # 静态图片资源
-├── src/
-│   ├── main.tsx                 # 入口
-│   ├── App.tsx                  # 根组件 + 路由
-│   │
-│   ├── game/                    # 🎮 游戏引擎层（Canvas）
-│   │   ├── GameEngine.ts        # 游戏主循环（requestAnimationFrame）
-│   │   ├── Balloon.ts           # 气球实体类
-│   │   ├── BalloonRenderer.ts   # 气球绘制（含文字）
-│   │   ├── ParticleSystem.ts    # 爆炸粒子特效
-│   │   ├── Background.ts        # 背景绘制（天空渐变、云朵等）
-│   │   └── types.ts             # 游戏引擎相关类型
-│   │
-│   ├── speech/                  # 🎤 语音识别层
-│   │   ├── DoubaoASR.ts         # 豆包 ASR WebSocket 客户端
-│   │   ├── AudioRecorder.ts     # 麦克风录音 + PCM 编码
-│   │   ├── SpeechMatcher.ts     # 识别结果与目标文字匹配逻辑
-│   │   └── types.ts             # 语音相关类型
-│   │
-│   ├── data/                    # 📚 词库数据
-│   │   ├── chinese/             # 汉字词库
-│   │   │   ├── level1.ts        # 简单：常见独体字（大、小、人、口…）
-│   │   │   ├── level2.ts        # 中等：常用合体字 + 简单词语
-│   │   │   └── level3.ts        # 困难：较难汉字 + 成语
-│   │   ├── english/             # 英文词库
-│   │   │   ├── level1.ts        # 简单：CVC 单词（cat, dog, run…）
-│   │   │   ├── level2.ts        # 中等：常见单词（apple, happy…）
-│   │   │   └── level3.ts        # 困难：多音节词
-│   │   └── index.ts             # 词库加载器
-│   │
-│   ├── store/                   # 📦 状态管理
-│   │   ├── gameStore.ts         # 游戏状态（分数、生命、当前关卡…）
-│   │   ├── settingsStore.ts     # 设置状态（模式、难度、音量…）
-│   │   └── types.ts
-│   │
-│   ├── components/              # 🖼️ React UI 组件
-│   │   ├── screens/             # 页面级组件
-│   │   │   ├── HomeScreen.tsx   # 主菜单
-│   │   │   ├── GameScreen.tsx   # 游戏主界面（Canvas 容器 + HUD）
-│   │   │   ├── ResultScreen.tsx # 结算页面
-│   │   │   └── SettingsScreen.tsx # 设置页面
-│   │   ├── hud/                 # 游戏内 HUD 叠加层
-│   │   │   ├── ScoreBoard.tsx   # 实时分数
-│   │   │   ├── Timer.tsx        # 倒计时
-│   │   │   ├── LivesDisplay.tsx # 生命值
-│   │   │   └── MicStatus.tsx    # 麦克风状态指示
-│   │   └── common/              # 通用 UI
-│   │       ├── Button.tsx
-│   │       └── Modal.tsx
-│   │
-│   ├── hooks/                   # 自定义 Hooks
-│   │   ├── useGameLoop.ts       # Canvas 渲染循环管理
-│   │   ├── useSpeech.ts         # 语音识别 Hook
-│   │   └── useAudio.ts          # 音效管理 Hook
-│   │
-│   ├── utils/                   # 工具函数
-│   │   ├── canvas.ts            # Canvas 辅助（DPI 适配、坐标转换）
-│   │   ├── collision.ts         # 碰撞检测（点击气球）
-│   │   └── scoring.ts           # 积分计算逻辑
-│   │
-│   └── config/                  # 配置常量
-│       ├── gameConfig.ts        # 游戏参数（气球速度、生成频率…）
-│       ├── difficultyConfig.ts  # 难度参数表
-│       └── asrConfig.ts         # 豆包 ASR 配置
-
-├── server/                      # 🔧 轻量后端（ASR Token 代理）
-│   ├── index.ts                 # Express 入口
-│   └── asr-proxy.ts             # 豆包 ASR WebSocket 代理 / Token 签发
+├── vite.config.ts                  # Vite 配置 + ASR 代理插件
+├── index.html                      # 入口 HTML（含 Google Fonts 预加载）
+├── .env                            # 环境变量（不提交，含 ASR 密钥）
+├── .env.example                    # 环境变量模板
+│
+├── server/                         # 🔧 ASR 代理
+│   ├── vite-asr-plugin.ts          # Vite 插件：ASR WebSocket 代理（主用）
+│   └── index.ts                    # 独立 Express 代理（备用，可删除）
+│
+└── src/
+    ├── main.tsx                    # 入口（含 Canvas 字体预加载）
+    ├── App.tsx                     # 根组件，switch 路由 7 个页面
+    ├── index.css                   # 全局样式 + CSS 变量 + 动画
+    │
+    ├── game/                       # 🎮 游戏引擎层（Canvas）
+    │   ├── GameEngine.ts           # 单人游戏主循环（含无限模式逃逸重入队）
+    │   ├── SplitScreenEngine.ts    # 双人对战分屏引擎
+    │   ├── Balloon.ts              # 气球实体（位置、速度、状态）
+    │   ├── BalloonRenderer.ts      # 气球绘制（立体：暗部/反光/同色描边，中英文分字体）
+    │   ├── ParticleSystem.ts       # 粒子特效（圆/矩形/星形 + 光环 + 闪光）
+    │   ├── Background.ts           # 多层背景（远近云朵 + 草地）
+    │   ├── BattleJudge.ts          # 对战判定器（抢答窗口 + 独立模式）
+    │   └── types.ts                # 游戏引擎类型定义
+    │
+    ├── speech/                     # 🎤 语音识别层
+    │   ├── DoubaoASR.ts            # 豆包 ASR WebSocket 客户端（v3 二进制协议）
+    │   ├── AudioRecorder.ts        # 麦克风录音 + PCM 编码 + 降采样
+    │   ├── SpeechMatcher.ts        # 匹配逻辑（中文精确+拼音容错，英文相似度+包含匹配）
+    │   ├── VoiceprintEngine.ts     # 声纹引擎（MFCC 特征 + 余弦相似度）
+    │   ├── DSP.ts                  # 数字信号处理（MFCC 提取、FFT）
+    │   └── types.ts                # 语音相关类型
+    │
+    ├── data/                       # 📚 词库
+    │   ├── chinese/
+    │   │   ├── level1.ts ~ level3.ts     # 汉字单字（简单→困难）
+    │   │   └── phrases1.ts ~ phrases3.ts # 词语成语
+    │   ├── english/
+    │   │   └── level1.ts ~ level3.ts     # 英文单词
+    │   └── index.ts                # 词库加载器 + 自定义词库自动填充逻辑
+    │
+    ├── store/                      # 📦 状态管理
+    │   ├── gameStore.ts            # 单人游戏状态（含自定义词库、无限模式、debug 开关）
+    │   └── battleStore.ts          # 对战状态（双人分数、声纹、对战模式）
+    │
+    ├── components/
+    │   ├── screens/                # 页面级组件
+    │   │   ├── HomeScreen.tsx      # 主菜单（卡片布局、语言/内容/难度/无限模式选择、自定义词库弹窗）
+    │   │   ├── GameScreen.tsx      # 游戏主界面（Canvas + HUD + 连击飘字 + debug 浮层）
+    │   │   ├── ResultScreen.tsx    # 结算页（星级评价 + 分数滚动）
+    │   │   ├── BattleLobbyScreen.tsx  # 对战大厅（模式/语言/难度选择）
+    │   │   ├── VoiceprintScreen.tsx   # 声纹注册
+    │   │   ├── BattleScreen.tsx       # 对战游戏
+    │   │   └── BattleResultScreen.tsx # 对战结算
+    │   └── hud/                    # 游戏内 HUD
+    │       ├── ScoreBoard.tsx      # 分数（深色半透明 + Nunito 数字）
+    │       ├── LivesDisplay.tsx    # 生命值（♾️ 无限模式支持）
+    │       ├── Timer.tsx           # 倒计时
+    │       ├── MicStatus.tsx       # 麦克风状态（右下角小圆点）
+    │       └── BattleScoreBoard.tsx # 双人对战 HUD
+    │
+    ├── hooks/
+    │   ├── useGameLoop.ts          # Canvas 渲染循环（含 infiniteMode 传递）
+    │   ├── useSpeech.ts            # 单人语音识别（增量+全文双重匹配）
+    │   ├── useBattleSpeech.ts      # 对战语音识别（声纹分流）
+    │   ├── useVoiceprint.ts        # 声纹注册管理
+    │   └── useAudio.ts            # 音效
+    │
+    └── config/
+        ├── gameConfig.ts           # 品牌配色 Token + 字体 Token + 气球配置 + 粒子配置
+        └── difficultyConfig.ts     # 三档难度参数表
 ```
 
 ---
 
-## 核心游戏机制
+## 核心游戏模式
 
-### 游戏流程
+### 单人模式
 
 ```
-[主菜单] → 选择模式(汉字/英文) → 选择难度(简单/中等/困难) → [游戏开始]
+[主菜单] → 选择语言 → 选择内容(单字/词语/自定义) → 选择难度 → [可选：无限循环模式]
     ↓
-[游戏进行中]
+[游戏中]
   - 气球从底部生成，缓缓向上飘动
-  - 玩家看到气球上的字，大声读出来
-  - 语音识别匹配成功 → 气球炸开 → 得分 + 音效
-  - 语音识别匹配失败 → 气球继续飘
-  - 气球飘出屏幕顶部 → 失去 1 条生命
+  - 玩家大声读出气球上的字
+  - 语音识别匹配 → 气球炸开（光环+粒子+闪光）→ 得分飘字
+  - 气球飘出顶部 → 扣命（无限模式下不扣，词重新入队）
     ↓
-[游戏结束条件]
-  - 生命值归零 → 显示结算
-  - 或：限时模式，时间到 → 显示结算
-    ↓
-[结算页面] → 显示分数、正确率、鼓励语 → 再来一局 / 返回主菜单
+[结算] → 星级评价 + 分数 + 正确率 + 鼓励语
 ```
 
-### 气球行为
+### 无限循环模式
 
-```typescript
-interface BalloonConfig {
-  // 生成
-  spawnInterval: number;       // 生成间隔（ms），根据难度递减
-  maxBalloons: number;         // 同屏最大气球数
-  
-  // 运动
-  baseSpeed: number;           // 基础上升速度（px/s）
-  speedVariation: number;      // 速度随机偏差范围
-  horizontalDrift: number;     // 水平漂移幅度（正弦运动）
-  driftFrequency: number;      // 漂移频率
-  
-  // 外观
-  minRadius: number;           // 气球最小半径
-  maxRadius: number;           // 气球最大半径
-  colors: string[];            // 可用颜色池
-  
-  // 文字
-  fontSize: number;            // 气球上文字大小
-  fontFamily: string;          // 字体
-}
+- 不限生命，不限时间
+- 漏读的词重新入队，优先出现
+- 适合针对特定词库反复练习
+
+### 自定义词库
+
+- 家长在首页输入自定义词（每行一个）
+- 可选「自动补充同难度词」凑够一局的量（简单 15 / 中等 20 / 困难 25）
+- 自定义词权重 ×3，优先出现
+- 数据持久化到 localStorage
+
+### 双人对战模式
+
+```
+[对战大厅] → 选择模式(独立/抢答) → [声纹注册] → [对战游戏] → [对战结算]
 ```
 
-### 难度参数表
-
-| 参数 | 简单 | 中等 | 困难 |
-|------|------|------|------|
-| 气球生成间隔 | 3000ms | 2000ms | 1200ms |
-| 上升速度 | 30px/s | 50px/s | 75px/s |
-| 同屏最大气球数 | 4 | 6 | 8 |
-| 气球大小 | 大 (70px) | 中 (55px) | 小 (45px) |
-| 词库范围 | level1 | level1+2 | level1+2+3 |
-| 生命值 | 5 | 3 | 3 |
-| 单次得分 | 10 | 20 | 30 |
-| 连击加分 | 无 | 1.5x | 2x |
-| 限时 | 无限 | 120s | 90s |
-
-### 积分系统
-
-```typescript
-interface ScoringRule {
-  baseScore: number;           // 基础分：难度决定
-  comboMultiplier: number;     // 连击倍率：连续答对递增
-  speedBonus: number;          // 速度加分：气球越快答对加分越多
-  perfectBonus: number;        // 一次识别即答对的额外奖励
-}
-
-// 分数计算公式
-// finalScore = baseScore × comboMultiplier + speedBonus + perfectBonus
-```
+- **独立模式**：各自打各自的气球，比总分
+- **抢答模式**：同一组气球，先读对者得分（300ms 抢答窗口）
+- 单麦克风 + MFCC 声纹识别区分说话人
 
 ---
 
-## 语音识别接入 - 豆包 ASR
-
-### 接入架构
+## 语音识别架构
 
 ```
-[浏览器]                          [后端代理]              [火山引擎]
-  │                                  │                       │
-  │ 1. 请求 ASR Token               │                       │
-  ├─────────────────────────────────>│                       │
-  │                                  │ 2. 签发 Token         │
-  │                                  ├──────────────────────>│
-  │        3. 返回 Token + WS URL    │                       │
-  │<─────────────────────────────────┤                       │
-  │                                  │                       │
-  │ 4. WebSocket 连接（流式）         │                       │
-  ├──────────────────────────────────────────────────────────>│
-  │                                  │                       │
-  │ 5. 发送 PCM 音频帧               │                       │
-  ├──────────────────────────────────────────────────────────>│
-  │                                  │                       │
-  │        6. 返回识别中间/最终结果    │                       │
-  │<──────────────────────────────────────────────────────────┤
+[浏览器]                    [Vite Dev Server (5173)]         [火山引擎]
+  │                              │                              │
+  │  ws://localhost:5173/asr-proxy                              │
+  ├─────────────────────────────>│  Vite 插件拦截 upgrade       │
+  │                              │  添加鉴权 header             │
+  │                              ├─────────────────────────────>│
+  │                              │  wss://openspeech.bytedance  │
+  │   PCM 音频帧（流式）          │                              │
+  ├─────────────────────────────>├─────────────────────────────>│
+  │                              │                              │
+  │   识别结果（增量+全文）        │                              │
+  │<─────────────────────────────┤<─────────────────────────────┤
 ```
 
-### 语音识别状态机
+### 匹配策略
 
-```
-[IDLE] ─── 按下麦克风 ──→ [LISTENING]
-                              │
-                         语音数据流式发送
-                              │
-                 ┌────── 识别返回结果 ──────┐
-                 │                          │
-            [MATCHING]                 [PARTIAL]
-           匹配成功/失败            继续等待最终结果
-                 │                          │
-            [RESULT]                   回到 LISTENING
-          显示结果动画
-                 │
-           回到 [IDLE]
-```
-
-### 匹配规则
-
-```typescript
-// SpeechMatcher.ts 核心逻辑
-
-interface MatchConfig {
-  mode: 'chinese' | 'english';
-  
-  // 中文模式
-  chineseMatchRules: {
-    // 精确匹配：识别文字 === 目标汉字
-    exactMatch: boolean;
-    // 拼音匹配：识别拼音 === 目标拼音（容错同音字）
-    pinyinFuzzyMatch: boolean;
-    // 多音字处理：任一读音匹配即可
-    polyphone: boolean;
-  };
-  
-  // 英文模式
-  englishMatchRules: {
-    // 精确匹配：忽略大小写
-    caseInsensitive: boolean;
-    // 相似度阈值（应对口音）：0-1
-    similarityThreshold: number;
-  };
-}
-```
+**中文**：精确包含 → 拼音容错（同音字）→ 多字滑动窗口拼音匹配
+**英文**：整句包含 → 精确匹配 → Levenshtein 相似度（短词 ≤4 字母阈值 0.55，长词 0.7）
 
 ---
 
-## 视觉设计规格
+## 视觉设计体系
 
-### Canvas 分层
+### 品牌配色
 
 ```
-Layer 0: 背景层 - 天空渐变 + 缓动云朵
-Layer 1: 气球层 - 所有活跃气球
-Layer 2: 粒子层 - 爆炸特效
-Layer 3: UI 层  - 由 React DOM 覆盖（HUD、分数、按钮等）
+品牌橙   #FF8C42  — 主色，贯穿全产品
+天空蓝   #5CB8E4  — 辅助色，背景
+阳光黄   #FFD93D  — 强调色，得分/奖励
+薄荷绿   #6BCB77  — 成功色
+珊瑚红   #FF6B6B  — 警告色
+对战紫   #7C3AED  — 对战系列页面调性色
 ```
 
-### 气球视觉
+### 字体
 
-- **形状**：椭圆体 + 底部三角 + 线绳，光泽高光（左上白色半透明弧形）
-- **颜色池**：红 #FF6B6B、蓝 #4ECDC4、黄 #FFE66D、紫 #A78BFA、绿 #6BCB77、粉 #FF8FA3
-- **文字**：白色描边 + 深色填充，保证在任何颜色气球上可读
-- **动画**：
-  - 上升：匀速 + 轻微正弦水平漂移
-  - 摇摆：气球轻微左右旋转（±5°）
-  - 爆炸：径向粒子飞散 + 缩放消失 + 碎片飘落
-
-### 爆炸粒子特效
-
-```typescript
-interface ParticleConfig {
-  count: number;            // 粒子数量：20-30
-  speed: number;            // 初始速度
-  gravity: number;          // 重力
-  lifetime: number;         // 存活时间 ms
-  colors: string[];         // 继承气球颜色 + 白色碎片
-  shapes: ('circle' | 'triangle' | 'star')[];
-  fadeOut: boolean;         // 渐隐
-  scaleDown: boolean;       // 缩小消失
-}
 ```
+标题/中文气球   ZCOOL KuaiLe（站酷快乐体）— 圆润童趣
+英文气球       Nunito 800 weight — 清晰易读
+正文           Noto Sans SC — 清晰中文
+数字/分数      Nunito 900 weight — 醒目
+```
+
+### 气球渲染
+
+椭圆主体 → 底部暗部渐变 → 同色细边缘描边 → 左上主高光 → 强反光点 → 同色系文字描边
+
+### 粒子爆炸
+
+60% 圆形 + 25% 矩形碎纸屑（带旋转）+ 15% 星形 + 扩散光环 + 中心白色闪光
+
+### 背景
+
+远景淡云（慢）+ 近景实云（快）+ 底部草地（弧线渐变+高光条纹）
+
+### HUD
+
+深色半透明（`bg-black/30`），融入游戏画面，不用白色卡片风格
 
 ---
 
-## 词库数据格式
+## 已知问题与技术债
 
-### 汉字词库
+### Tailwind v4 padding 不生效
 
-```typescript
-interface ChineseWord {
-  id: string;
-  character: string;        // 汉字："大"
-  pinyin: string[];         // 拼音（含多音字）：["dà"]
-  meaning: string;          // 释义（结算页展示）："big, large"
-  strokeCount: number;      // 笔画数（可用于排序/难度）
-  level: 1 | 2 | 3;        // 难度等级
-  tags?: string[];          // 标签：["基础字", "人教版一年级"]
-}
-```
+`px-*`、`py-*`、`pt-*`、`pb-*` 等 padding 工具类 computed 值为 0px。原因未查明。
+**临时方案**：所有需要 padding 的容器用 `style={{ padding: '...' }}` 替代。
+**影响范围**：HomeScreen、BattleLobbyScreen 的卡片容器。
 
-### 英文词库
+### 构建问题
 
-```typescript
-interface EnglishWord {
-  id: string;
-  word: string;             // 单词："apple"
-  phonetic: string;         // 音标："/ˈæp.əl/"
-  meaning: string;          // 中文释义："苹果"
-  syllables: number;        // 音节数
-  level: 1 | 2 | 3;
-  tags?: string[];          // ["水果", "CVC"]
-}
-```
+`npm run build`（`tsc -b && vite build`）当前有 TS 编译错误：
+- 未使用变量/导入（7 处）
+- ArrayBuffer 类型在 TS 5.9 下不兼容（4 处）
+- 待清理的死代码
+
+### 待清理
+
+- `src/config/asrConfig.ts` — 完全未使用，应删除
+- `server/index.ts` — Vite 插件已替代，代码 95% 重复
+- `package.json` 的 `dev:server` / `dev:all` 脚本已无必要
+- `useSpeech.ts` 和 `useBattleSpeech.ts` 有 80% 重复代码，应提取公共 hook
 
 ---
 
-## 扩展性预留
+## 启动方式
 
-### 对战模式（Phase 2）
+```bash
+# 安装依赖
+npm install
 
-当前架构在以下位置预留扩展点：
+# 配置环境变量（ASR 密钥）
+cp .env.example .env
+# 编辑 .env 填入 VITE_VOLCENGINE_APP_ID 和 VITE_VOLCENGINE_ACCESS_TOKEN
 
-1. **gameStore.ts**：预留 `players: Player[]` 数组，当前默认单人
-2. **GameEngine.ts**：`update()` 循环中预留多玩家输入处理
-3. **ScoreBoard.tsx**：可切换单人/双人显示
-4. **后端**：预留 WebSocket 房间机制用于在线对战
-
-```typescript
-// 预留的对战接口（Phase 2 实现）
-interface MultiplayerConfig {
-  mode: 'local-split' | 'online';
-  maxPlayers: 2;
-  turnBased: boolean;        // false = 实时抢答
-  sharedBalloons: boolean;   // true = 看到同一组气球
-}
+# 启动（前端 + ASR 代理，单命令）
+npm run dev
+# → http://localhost:5173/
 ```
-
-### 其他扩展方向
-
-- **自定义词库**：家长可上传自己的汉字/单词列表
-- **学习报告**：记录每次游戏的正确率、易错字
-- **成就系统**：连续答对 N 个、总分达到 X 等
-- **主题皮肤**：海洋、太空、森林等不同背景主题
-
----
-
-## 开发阶段规划
-
-### Phase 0 - 脚手架 (Day 1)
-- [ ] Vite + React + TS 项目初始化
-- [ ] TailwindCSS 配置
-- [ ] 目录结构创建
-- [ ] Canvas 基础渲染验证
-
-### Phase 1 - 核心游戏循环 (Day 2-3)
-- [ ] GameEngine 主循环
-- [ ] 气球生成、上升、出屏检测
-- [ ] Canvas 气球绘制（含文字）
-- [ ] 气球爆炸粒子特效
-- [ ] 点击气球测试（临时，后面换语音）
-
-### Phase 2 - 语音识别集成 (Day 4-5)
-- [ ] 后端 ASR Token 代理
-- [ ] 豆包 ASR WebSocket 客户端
-- [ ] 麦克风录音 + PCM 编码
-- [ ] 语音识别结果匹配逻辑
-- [ ] 中文拼音模糊匹配
-- [ ] 英文相似度匹配
-
-### Phase 3 - 游戏完整度 (Day 6-7)
-- [ ] 主菜单 + 设置页面
-- [ ] 难度系统
-- [ ] 积分 + 连击系统
-- [ ] 结算页面
-- [ ] 音效集成
-- [ ] 生命值系统
-
-### Phase 4 - 打磨上线 (Day 8-10)
-- [ ] 移动端触控适配
-- [ ] 词库丰富化
-- [ ] 视觉打磨（背景、动画细节）
-- [ ] 性能优化（Canvas 离屏渲染、对象池）
-- [ ] 部署
 
 ---
 
 ## 编码规范
 
 - 文件命名：PascalCase（组件/类）、camelCase（hooks/utils）
-- 类型优先：所有函数参数和返回值必须有 TypeScript 类型
 - Canvas 逻辑与 React 状态严格分离：Canvas 层通过 `useGameLoop` Hook 桥接
-- 游戏实体使用对象池模式，避免 GC 抖动
-- 每个模块写清楚 JSDoc 注释
 - 提交信息格式：`feat|fix|refactor|docs: 简要描述`
-
----
-
-## 环境变量
-
-```env
-# 火山引擎 - 豆包 ASR
-VITE_VOLCENGINE_APP_ID=your_app_id
-VITE_VOLCENGINE_ACCESS_TOKEN=your_token
-
-# 后端代理
-VITE_API_BASE_URL=http://localhost:3001
-```
-
----
-
-## 关键约束与注意事项
-
-1. **语音权限**：首次使用需用户授权麦克风，必须在用户交互（点击）后触发
-2. **移动端兼容**：iOS Safari 对 WebSocket + AudioContext 有限制，需特殊处理
-3. **中文字体**：Canvas 绘制中文需确保字体已加载，使用 `FontFace` API 预加载
-4. **DPI 适配**：Canvas 需处理 `devicePixelRatio`，避免模糊
-5. **内存管理**：气球和粒子使用对象池，避免频繁 GC
-6. **ASR 安全**：AppKey/Secret 绝不能暴露在前端，必须走后端代理签发 Token
+- 密钥绝不暴露在前端，ASR 凭证通过 Vite 插件在服务端添加
