@@ -14,7 +14,6 @@ import { getWords } from '../../data'
 import { sharedVoiceprintEngine } from './VoiceprintScreen'
 import BattleScoreBoard from '../hud/BattleScoreBoard'
 import MicStatus from '../hud/MicStatus'
-import type { PlayerId } from '../../speech/VoiceprintEngine'
 import type { BattleEngineCallbacks } from '../../game/SplitScreenEngine'
 
 /** 得分飘字 */

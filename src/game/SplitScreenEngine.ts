@@ -138,25 +138,7 @@ export class SplitScreenEngine {
     return null
   }
 
-  private getViewports(): { p1: Viewport; p2: Viewport; dividerX: number } | { full: Viewport } {
-    const dpr = window.devicePixelRatio || 1
-    const w = this.canvas.width / dpr
-    const h = this.canvas.height / dpr
-
-    if (this.battleMode === 'shared') {
-      return { full: { x: 0, y: 0, width: w, height: h } }
-    }
-
-    // 独立模式：左右分屏
-    const halfW = w / 2
-    return {
-      p1: { x: 0, y: 0, width: halfW, height: h },
-      p2: { x: halfW, y: 0, width: halfW, height: h },
-      dividerX: halfW,
-    }
-  }
-
-  private spawnBalloon(words: string[], viewport: Viewport, now: number): BalloonData | null {
+  private spawnBalloon(words: string[], viewport: Viewport): BalloonData | null {
     if (words.length === 0) return null
     const text = words[Math.floor(Math.random() * words.length)]
     const speedVariation = 0.8 + Math.random() * 0.4
@@ -241,7 +223,7 @@ export class SplitScreenEngine {
       now - this.lastSpawnTimeP1 > this.difficulty.spawnInterval &&
       this.p1Balloons.filter((b) => b.state === 'rising').length < Math.ceil(this.difficulty.maxBalloons / 2)
     ) {
-      const b = this.spawnBalloon(this.p1Words, vpP1, now)
+      const b = this.spawnBalloon(this.p1Words, vpP1)
       if (b) this.p1Balloons.push(b)
       this.lastSpawnTimeP1 = now
     }
@@ -266,7 +248,7 @@ export class SplitScreenEngine {
       now - this.lastSpawnTimeP2 > this.difficulty.spawnInterval &&
       this.p2Balloons.filter((b) => b.state === 'rising').length < Math.ceil(this.difficulty.maxBalloons / 2)
     ) {
-      const b = this.spawnBalloon(this.p2Words, vpP2, now)
+      const b = this.spawnBalloon(this.p2Words, vpP2)
       if (b) this.p2Balloons.push(b)
       this.lastSpawnTimeP2 = now
     }
@@ -298,7 +280,7 @@ export class SplitScreenEngine {
       now - this.lastSpawnTimeShared > this.difficulty.spawnInterval &&
       this.sharedBalloons.filter((b) => b.state === 'rising').length < this.difficulty.maxBalloons
     ) {
-      const b = this.spawnBalloon(this.sharedWords, vp, now)
+      const b = this.spawnBalloon(this.sharedWords, vp)
       if (b) this.sharedBalloons.push(b)
       this.lastSpawnTimeShared = now
     }

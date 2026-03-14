@@ -7,10 +7,9 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import { AudioRecorder } from '../speech/AudioRecorder'
 import { DoubaoASR } from '../speech/DoubaoASR'
 import { matchSpeech } from '../speech/SpeechMatcher'
-import { VoiceprintEngine, type PlayerId, type SpeakerId, type SpeakerResult } from '../speech/VoiceprintEngine'
+import { VoiceprintEngine, type PlayerId, type SpeakerResult } from '../speech/VoiceprintEngine'
 import type { ASRState, ASRConfig } from '../speech/types'
 
-const TARGET_SAMPLE_RATE = 16000
 const RECONNECT_DELAY = 1500
 const MATCH_COOLDOWN = 2000
 

@@ -16,7 +16,6 @@ function PlayerHUD({ playerId, side, currentSpeaker }: PlayerHUDProps) {
   const isP1 = playerId === 'p1'
   const isSpeaking = currentSpeaker === playerId
 
-  const color = isP1 ? 'blue' : 'orange'
   const label = isP1 ? 'P1' : 'P2'
 
   return (
@@ -75,7 +74,6 @@ interface BattleScoreBoardProps {
 export default function BattleScoreBoard({ currentSpeaker }: BattleScoreBoardProps) {
   const battleMode = useBattleStore((s) => s.battleMode)
   const timeLeft = useBattleStore((s) => s.timeLeft)
-  const difficulty = useBattleStore((s) => s.difficulty)
 
   return (
     <>

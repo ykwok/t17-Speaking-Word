@@ -2,10 +2,8 @@
  * 对战结算页面 - 并排对比两名玩家数据
  */
 
-import { useMemo } from 'react'
 import { useBattleStore } from '../../store/battleStore'
 import { useGameStore } from '../../store/gameStore'
-import type { PlayerState } from '../../store/battleStore'
 
 function getWinnerText(winner: 'p1' | 'p2' | 'draw'): string {
   if (winner === 'p1') return '🏆 玩家 1 获胜！'

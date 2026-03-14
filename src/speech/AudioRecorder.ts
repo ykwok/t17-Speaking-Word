@@ -67,7 +67,7 @@ export class AudioRecorder {
       // 降采样到 16000Hz
       const resampled = this.downsample(float32, nativeSampleRate, TARGET_SAMPLE_RATE)
       const pcm16 = this.float32ToPCM16(resampled)
-      this.onData?.(pcm16.buffer)
+      this.onData?.(pcm16.buffer as ArrayBuffer)
     }
 
     this.source.connect(this.processor)

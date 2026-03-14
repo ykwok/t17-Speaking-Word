@@ -17,7 +17,6 @@ export class DoubaoASR {
   private onError: (error: string) => void
   private onOpen: () => void
   private onClose: () => void
-  private reqId: string
   /** 追踪已处理的文本，用于提取增量 */
   private lastText = ''
 
@@ -35,7 +34,6 @@ export class DoubaoASR {
     this.onError = callbacks.onError
     this.onOpen = callbacks.onOpen
     this.onClose = callbacks.onClose
-    this.reqId = this.generateReqId()
   }
 
   /** 建立 WebSocket 连接 */
@@ -204,7 +202,7 @@ export class DoubaoASR {
         let errMsg = ''
         try {
           const payloadSize = view.getUint32(headerSize + 8, false)
-          const payloadBytes = new Uint8Array(data, headerSize + 12, payloadSize)
+          const payloadBytes = new Uint8Array(data.slice(headerSize + 12, headerSize + 12 + payloadSize))
           errMsg = new TextDecoder().decode(payloadBytes)
         } catch { /* ignore */ }
         console.error(`ASR 错误详情: code=${code}, msg=${errMsg}`)
@@ -218,7 +216,7 @@ export class DoubaoASR {
       if (messageType === 0x09) {
         if (serialization === 0x01) {
           const payloadSize = view.getUint32(headerSize + 4, false)
-          let payloadBytes = new Uint8Array(data, headerSize + 8, payloadSize)
+          let payloadBytes: Uint8Array = new Uint8Array(data.slice(headerSize + 8, headerSize + 8 + payloadSize))
 
           // Gzip 解压
           if (compression === 0x01) {
@@ -248,7 +246,7 @@ export class DoubaoASR {
 
     const writer = ds.writable.getWriter()
     try {
-      await writer.write(data)
+      await writer.write(data as Uint8Array<ArrayBuffer>)
       await writer.close()
     } catch (e) {
       throw new Error(`Gzip 解压写入失败: ${e}`)
@@ -302,12 +300,4 @@ export class DoubaoASR {
     }
   }
 
-  private generateReqId(): string {
-    // UUID v4 格式
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0
-      const v = c === 'x' ? r : (r & 0x3) | 0x8
-      return v.toString(16)
-    })
-  }
 }
