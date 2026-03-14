@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>气球识字大冒险 — UI 概念预览</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Nunito:wght@700;900&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --brand-orange: #FF8C42;
+    --sky-blue: #5CB8E4;
+    --sun-yellow: #FFD93D;
+    --mint-green: #6BCB77;
+    --coral-red: #FF6B6B;
+    --purple: #A78BFA;
+    --pink: #FF8FA3;
+    --teal: #4ECDC4;
+    --text-primary: #2D3436;
+    --text-secondary: #636E72;
+    --text-weak: #B2BEC3;
+    --bg-warm: #FFF8F0;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', system-ui, sans-serif;
+    background: var(--bg-warm);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 { font-family: 'ZCOOL KuaiLe', cursive; }
+
+  /* ===== 导航 ===== */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,248,240,0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid #f0e6d9;
+    padding: 12px 24px;
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .nav a {
+    color: var(--brand-orange); text-decoration: none; font-weight: 700;
+    padding: 6px 16px; border-radius: 20px; font-size: 14px;
+    transition: all 0.2s;
+  }
+  .nav a:hover { background: var(--brand-orange); color: white; }
+
+  /* ===== 通用区块 ===== */
+  .section {
+    max-width: 1100px; margin: 0 auto; padding: 60px 24px;
+  }
+  .section-title {
+    font-size: 32px; color: var(--brand-orange); margin-bottom: 8px;
+  }
+  .section-desc {
+    color: var(--text-secondary); margin-bottom: 32px; font-size: 15px;
+  }
+  .divider {
+    height: 1px; background: linear-gradient(to right, transparent, #e0d6c8, transparent);
+    margin: 0 auto; max-width: 1100px;
+  }
+
+  /* ===== 1. 配色 ===== */
+  .color-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+  }
+  .color-card {
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .color-swatch { height: 80px; }
+  .color-info { padding: 12px; background: white; }
+  .color-name { font-weight: 700; font-size: 14px; }
+  .color-hex { font-family: 'Nunito', monospace; font-size: 12px; color: var(--text-weak); }
+
+  /* ===== 2. 字体 ===== */
+  .font-demo { background: white; border-radius: 20px; padding: 32px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .font-label { font-size: 12px; color: var(--text-weak); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+  .font-kuaile { font-family: 'ZCOOL KuaiLe', cursive; }
+  .font-nunito { font-family: 'Nunito', sans-serif; }
+  .font-noto { font-family: 'Noto Sans SC', sans-serif; }
+
+  /* ===== 3. 气球对比 ===== */
+  .balloon-compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  }
+  .balloon-panel {
+    background: white; border-radius: 20px; padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06); text-align: center;
+  }
+  .balloon-panel h3 { font-size: 18px; margin-bottom: 16px; }
+  .balloon-canvas { border-radius: 12px; display: block; margin: 0 auto; }
+
+  /* ===== 4. 游戏画面 ===== */
+  .game-frame {
+    width: 100%; max-width: 420px; margin: 0 auto;
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    position: relative;
+  }
+  .game-canvas { display: block; width: 100%; }
+
+  /* ===== 5. 主页 Mock ===== */
+  .home-mock {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #FFF0DD 0%, #FFF8F0 50%, #E8F4FD 100%);
+    border-radius: 24px; padding: 40px 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .home-mock::before {
+    content: ''; position: absolute; top: -30px; right: -20px;
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(255,140,66,0.1);
+  }
+  .home-title { font-size: 36px; color: var(--brand-orange); margin-bottom: 4px; }
+  .home-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 32px; }
+
+  .option-group { margin-bottom: 20px; text-align: left; }
+  .option-label {
+    font-size: 11px; font-weight: 700; color: var(--brand-orange);
+    text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; margin-left: 4px;
+  }
+  .option-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option-btn {
+    padding: 14px; border-radius: 14px; border: none; font-size: 16px;
+    font-weight: 700; cursor: pointer; transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  .option-btn.active {
+    background: var(--brand-orange); color: white;
+    box-shadow: 0 4px 14px rgba(255,140,66,0.35);
+    transform: scale(1.02);
+  }
+  .option-btn.inactive {
+    background: #FFF0DD; color: #C4854A; border: 2px solid rgba(255,140,66,0.15);
+  }
+  .option-btn.inactive:hover {
+    border-color: var(--brand-orange); transform: scale(1.02);
+  }
+  .option-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .start-btn {
+    margin-top: 28px; padding: 16px 48px; border-radius: 50px; border: none;
+    background: linear-gradient(135deg, var(--brand-orange), #FF6B42);
+    color: white; font-size: 20px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,107,66,0.4);
+    font-family: 'ZCOOL KuaiLe', cursive; letter-spacing: 2px;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .start-btn:hover { transform: scale(1.06); box-shadow: 0 8px 28px rgba(255,107,66,0.5); }
+  .start-btn:active { transform: scale(0.97); }
+
+  .battle-btn {
+    margin-top: 12px; padding: 12px 36px; border-radius: 50px; border: none;
+    background: linear-gradient(135deg, var(--purple), #8B5CF6);
+    color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(167,139,250,0.35);
+    font-family: 'Noto Sans SC', sans-serif;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .battle-btn:hover { transform: scale(1.05); }
+
+  /* ===== 6. HUD ===== */
+  .hud-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .hud-panel { border-radius: 20px; padding: 24px; text-align: center; }
+  .hud-panel h3 { font-size: 16px; margin-bottom: 16px; }
+  .hud-old { background: white; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .hud-new { background: linear-gradient(135deg, #87CEEB, #B8E4F0); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+  .hud-item-old {
+    display: inline-block; background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px); border-radius: 16px;
+    padding: 8px 16px; margin: 6px; font-size: 14px;
+  }
+  .hud-item-new {
+    display: inline-block; background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(8px); border-radius: 16px;
+    padding: 8px 16px; margin: 6px; font-size: 14px; color: white;
+  }
+
+  /* ===== 7. 结算页 Mock ===== */
+  .result-mock {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    background: linear-gradient(180deg, #FFF0DD 0%, #FFFAF0 100%);
+    border-radius: 24px; padding: 40px 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    text-align: center;
+  }
+  .result-title { font-size: 28px; color: var(--brand-orange); margin-bottom: 24px; }
+  .result-score { font-family: 'Nunito', sans-serif; font-size: 64px; font-weight: 900; color: var(--brand-orange); }
+  .result-label { font-size: 14px; color: var(--text-weak); margin-bottom: 20px; }
+  .stars { font-size: 40px; margin-bottom: 20px; letter-spacing: 8px; }
+  .star-active { filter: drop-shadow(0 2px 6px rgba(255,217,61,0.6)); }
+  .star-inactive { opacity: 0.2; }
+  .result-stats { display: flex; justify-content: space-around; margin-bottom: 20px; }
+  .stat-item { text-align: center; }
+  .stat-value { font-family: 'Nunito', sans-serif; font-size: 28px; font-weight: 900; }
+  .stat-label { font-size: 12px; color: var(--text-weak); }
+  .stat-green { color: var(--mint-green); }
+  .stat-red { color: var(--coral-red); }
+  .stat-blue { color: var(--sky-blue); }
+  .encourage { color: var(--text-secondary); font-size: 16px; margin-bottom: 24px; }
+
+  .result-btn-row { display: flex; gap: 12px; justify-content: center; }
+  .btn-primary {
+    padding: 14px 32px; border-radius: 50px; border: none;
+    background: linear-gradient(135deg, var(--mint-green), #4CAF50);
+    color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(107,203,119,0.4);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  .btn-secondary {
+    padding: 14px 32px; border-radius: 50px; border: 2px solid #ddd;
+    background: white; color: var(--text-secondary); font-size: 16px;
+    font-weight: 700; cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  /* ===== 8. 爆炸动效 ===== */
+  .effect-canvas {
+    display: block; margin: 0 auto; border-radius: 16px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  /* ===== 9. 飘字动效 ===== */
+  .float-demo {
+    display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-top: 24px;
+  }
+  .float-item {
+    text-align: center; background: white; border-radius: 16px; padding: 24px 32px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .float-item h4 { font-size: 14px; color: var(--text-weak); margin-bottom: 12px; }
+
+  @keyframes floatBounce {
+    0% { transform: translateY(0) scale(0.5); opacity: 1; }
+    20% { transform: translateY(-10px) scale(1.3); }
+    40% { transform: translateY(-16px) scale(1.0); }
+    100% { transform: translateY(-60px) scale(1.0); opacity: 0; }
+  }
+  .float-text {
+    font-family: 'Nunito', sans-serif; font-weight: 900;
+    animation: floatBounce 1.5s ease-out infinite;
+  }
+  .float-normal { font-size: 24px; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+  .float-combo3 { font-size: 28px; color: var(--sun-yellow); text-shadow: 0 2px 8px rgba(255,217,61,0.5); }
+  .float-combo6 { font-size: 34px; color: var(--brand-orange); text-shadow: 0 2px 12px rgba(255,140,66,0.6); }
+  .float-combo10 {
+    font-size: 40px;
+    background: linear-gradient(45deg, #FF6B6B, var(--brand-orange), var(--sun-yellow), var(--mint-green), var(--sky-blue), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(255,140,66,0.4));
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 640px) {
+    .balloon-compare, .hud-compare { grid-template-columns: 1fr; }
+    .section { padding: 40px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<nav class="nav">
+  <a href="#colors">配色</a>
+  <a href="#fonts">字体</a>
+  <a href="#balloon">气球</a>
+  <a href="#explosion">爆炸</a>
+  <a href="#floattext">飘字</a>
+  <a href="#game">游戏画面</a>
+  <a href="#home">主页</a>
+  <a href="#hud">HUD</a>
+  <a href="#result">结算页</a>
+</nav>
+
+<!-- ============================== 配色 ============================== -->
+<section class="section" id="colors">
+  <h2 class="section-title">配色体系</h2>
+  <p class="section-desc">暖色为主，高纯度高明度，符合儿童色彩偏好。品牌橙贯穿全产品。</p>
+
+  <h3 style="font-size:16px; color:var(--text-secondary); margin-bottom:12px;">主色板</h3>
+  <div class="color-grid" style="margin-bottom:24px;">
+    <div class="color-card"><div class="color-swatch" style="background:#FF8C42"></div><div class="color-info"><div class="color-name">品牌橙</div><div class="color-hex">#FF8C42</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#5CB8E4"></div><div class="color-info"><div class="color-name">天空蓝</div><div class="color-hex">#5CB8E4</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#FFD93D"></div><div class="color-info"><div class="color-name">阳光黄</div><div class="color-hex">#FFD93D</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#6BCB77"></div><div class="color-info"><div class="color-name">薄荷绿</div><div class="color-hex">#6BCB77</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#FF6B6B"></div><div class="color-info"><div class="color-name">珊瑚红</div><div class="color-hex">#FF6B6B</div></div></div>
+  </div>
+
+  <h3 style="font-size:16px; color:var(--text-secondary); margin-bottom:12px;">气球颜色池</h3>
+  <div class="color-grid">
+    <div class="color-card"><div class="color-swatch" style="background:#FF6B6B"></div><div class="color-info"><div class="color-name">红</div><div class="color-hex">#FF6B6B</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#4ECDC4"></div><div class="color-info"><div class="color-name">蓝绿</div><div class="color-hex">#4ECDC4</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#FFD93D"></div><div class="color-info"><div class="color-name">金黄</div><div class="color-hex">#FFD93D</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#A78BFA"></div><div class="color-info"><div class="color-name">紫</div><div class="color-hex">#A78BFA</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#6BCB77"></div><div class="color-info"><div class="color-name">绿</div><div class="color-hex">#6BCB77</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#FF8FA3"></div><div class="color-info"><div class="color-name">粉</div><div class="color-hex">#FF8FA3</div></div></div>
+    <div class="color-card"><div class="color-swatch" style="background:#FF8C42"></div><div class="color-info"><div class="color-name">橙</div><div class="color-hex">#FF8C42</div></div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 字体 ============================== -->
+<section class="section" id="fonts">
+  <h2 class="section-title">字体规范</h2>
+  <p class="section-desc">圆润、友好、童趣。标题用站酷快乐体，正文用 Noto Sans SC，数字用 Nunito。</p>
+
+  <div class="font-demo">
+    <div class="font-label">标题字体 — ZCOOL KuaiLe（站酷快乐体）</div>
+    <div class="font-kuaile" style="font-size:42px; color:var(--brand-orange);">气球识字大冒险</div>
+    <div class="font-kuaile" style="font-size:28px; color:var(--text-primary); margin-top:8px;">大声读出来，看你能得多少分！</div>
+  </div>
+
+  <div class="font-demo">
+    <div class="font-label">正文字体 — Noto Sans SC</div>
+    <div class="font-noto" style="font-size:18px; font-weight:700; color:var(--text-primary);">中文 · 简单模式 · 慢速飘升 · 5 条生命</div>
+    <div class="font-noto" style="font-size:15px; color:var(--text-secondary); margin-top:8px;">选择你想练习的内容，气球会从屏幕底部缓缓飘起。</div>
+  </div>
+
+  <div class="font-demo">
+    <div class="font-label">数字字体 — Nunito（分数、计时器）</div>
+    <div style="display:flex; gap:32px; align-items:baseline; flex-wrap:wrap;">
+      <div class="font-nunito" style="font-size:64px; font-weight:900; color:var(--brand-orange);">1280</div>
+      <div class="font-nunito" style="font-size:36px; font-weight:900; color:var(--coral-red);">1:23</div>
+      <div class="font-nunito" style="font-size:28px; font-weight:700; color:var(--sun-yellow);">+30</div>
+      <div class="font-nunito" style="font-size:24px; font-weight:700; color:var(--purple);">5x combo!</div>
+    </div>
+  </div>
+
+  <div class="font-demo">
+    <div class="font-label">气球上的文字效果 — 对比</div>
+    <div style="display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+      <canvas id="textCompare" width="500" height="120"></canvas>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 气球对比 ============================== -->
+<section class="section" id="balloon">
+  <h2 class="section-title">气球视觉升级</h2>
+  <p class="section-desc">从扁平单色到立体光泽。增加暗部渐变、强反光点、协调色描边。</p>
+
+  <div class="balloon-compare">
+    <div class="balloon-panel">
+      <h3 style="color:var(--coral-red);">当前效果</h3>
+      <canvas id="balloonOld" class="balloon-canvas" width="300" height="360"></canvas>
+    </div>
+    <div class="balloon-panel">
+      <h3 style="color:var(--mint-green);">目标效果</h3>
+      <canvas id="balloonNew" class="balloon-canvas" width="300" height="360"></canvas>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 爆炸效果 ============================== -->
+<section class="section" id="explosion">
+  <h2 class="section-title">爆炸特效升级</h2>
+  <p class="section-desc">点击气球查看爆炸效果。多形状粒子 + 扩散光环 + 中心闪光。</p>
+
+  <canvas id="explosionCanvas" class="effect-canvas" width="500" height="400"></canvas>
+  <p style="text-align:center; color:var(--text-weak); margin-top:12px; font-size:13px;">点击画布上的气球触发爆炸</p>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 飘字动效 ============================== -->
+<section class="section" id="floattext">
+  <h2 class="section-title">得分飘字 · 连击递增</h2>
+  <p class="section-desc">弹性弹出 → 回弹 → 上飘消失。连击越高，视觉越夸张。</p>
+
+  <div class="float-demo">
+    <div class="float-item">
+      <h4>普通 (1-2x)</h4>
+      <div class="float-text float-normal">+10</div>
+    </div>
+    <div class="float-item">
+      <h4>连击 3-5x</h4>
+      <div class="float-text float-combo3">+20</div>
+    </div>
+    <div class="float-item" style="background: #FFF8F0;">
+      <h4>连击 6-9x</h4>
+      <div class="float-text float-combo6">+30</div>
+    </div>
+    <div class="float-item" style="background: #FFF8F0;">
+      <h4>超级连击 10+</h4>
+      <div class="float-text float-combo10">+50</div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 游戏画面 ============================== -->
+<section class="section" id="game">
+  <h2 class="section-title">游戏画面概念</h2>
+  <p class="section-desc">多层背景（远近云朵+底部草地）+ 立体气球 + 深色 HUD。</p>
+
+  <div class="game-frame">
+    <canvas id="gameCanvas" class="game-canvas" width="420" height="720"></canvas>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 主页 Mock ============================== -->
+<section class="section" id="home">
+  <h2 class="section-title">主页概念</h2>
+  <p class="section-desc">统一品牌橙选中态，未选中态有浅色倾向。圆润按钮，温暖渐变背景。</p>
+
+  <div class="home-mock">
+    <!-- 装饰气球 -->
+    <div style="position:absolute; top:20px; left:24px; font-size:32px; transform:rotate(-15deg); opacity:0.6; animation: floatDecor 3s ease-in-out infinite;">
+      <canvas id="decorBalloon1" width="40" height="60"></canvas>
+    </div>
+    <div style="position:absolute; top:10px; right:32px; font-size:28px; transform:rotate(10deg); opacity:0.5; animation: floatDecor 4s ease-in-out infinite 1s;">
+      <canvas id="decorBalloon2" width="35" height="55"></canvas>
+    </div>
+
+    <div class="home-title">气球识字</div>
+    <div class="home-subtitle">大声读出气球上的字，看看你能得多少分!</div>
+
+    <div class="option-group">
+      <div class="option-label">语言</div>
+      <div class="option-row">
+        <button class="option-btn active">中文</button>
+        <button class="option-btn inactive">English</button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <div class="option-label">内容</div>
+      <div class="option-row">
+        <button class="option-btn active">
+          <span style="background:rgba(255,255,255,0.3); padding:2px 6px; border-radius:4px; font-size:11px; margin-right:4px;">字</span>
+          汉字单字
+        </button>
+        <button class="option-btn inactive">
+          <span style="background:#f0e6d9; padding:2px 6px; border-radius:4px; font-size:11px; margin-right:4px;">词</span>
+          词语成语
+        </button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <div class="option-label">难度</div>
+      <div class="option-row option-row-3">
+        <button class="option-btn active" style="padding:12px 8px;">
+          <div style="font-size:15px;">简单</div>
+          <div style="font-size:10px; opacity:0.7; margin-top:2px;">慢速 · 5条命</div>
+        </button>
+        <button class="option-btn inactive" style="padding:12px 8px;">
+          <div style="font-size:15px;">中等</div>
+          <div style="font-size:10px; opacity:0.7; margin-top:2px;">限时 · 连击</div>
+        </button>
+        <button class="option-btn inactive" style="padding:12px 8px;">
+          <div style="font-size:15px;">困难</div>
+          <div style="font-size:10px; opacity:0.7; margin-top:2px;">高速 · 成语</div>
+        </button>
+      </div>
+    </div>
+
+    <button class="start-btn">开始游戏</button>
+    <br>
+    <button class="battle-btn">双人对战</button>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== HUD 对比 ============================== -->
+<section class="section" id="hud">
+  <h2 class="section-title">HUD 风格对比</h2>
+  <p class="section-desc">从 iOS 通知风格的白色半透明，改为融入游戏画面的深色半透明。</p>
+
+  <div class="hud-compare">
+    <div class="hud-panel hud-old">
+      <h3 style="color:var(--coral-red);">当前风格</h3>
+      <div style="background:linear-gradient(180deg,#87CEEB,#B8E4F0); border-radius:12px; padding:20px; margin-top:12px;">
+        <div style="display:flex; justify-content:space-between;">
+          <div class="hud-item-old">
+            <span style="font-weight:700; color:#F97316; font-size:20px;">280</span>
+            <div style="font-size:11px; color:#A78BFA;">3x 连击!</div>
+          </div>
+          <div class="hud-item-old">
+            <span style="font-size:18px;">❤️❤️❤️</span>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:12px;">
+          <div class="hud-item-old">
+            <span style="font-weight:700; color:#374151; font-size:18px;">1:23</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-panel hud-new">
+      <h3 style="color:white; text-shadow:0 1px 3px rgba(0,0,0,0.2);">目标风格</h3>
+      <div style="background:linear-gradient(180deg,#5CB8E4,#87CEEB); border-radius:12px; padding:20px; margin-top:12px;">
+        <div style="display:flex; justify-content:space-between;">
+          <div class="hud-item-new">
+            <span style="font-family:'Nunito'; font-weight:900; font-size:22px; color:#FFD93D;">280</span>
+            <div style="font-size:11px; color:rgba(255,255,255,0.8);">3x 连击!</div>
+          </div>
+          <div class="hud-item-new">
+            <span style="font-size:16px; letter-spacing:2px;">❤️❤️❤️</span>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:12px;">
+          <div class="hud-item-new">
+            <span style="font-family:'Nunito'; font-weight:900; font-size:20px;">1:23</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ============================== 结算页 ============================== -->
+<section class="section" id="result">
+  <h2 class="section-title">结算页概念</h2>
+  <p class="section-desc">暖色渐变背景，星级评价，数字滚动效果（想象）。</p>
+
+  <div class="result-mock">
+    <div class="result-title">游戏结束</div>
+
+    <div class="stars">
+      <span class="star-active">⭐</span>
+      <span class="star-active">⭐</span>
+      <span class="star-inactive">⭐</span>
+    </div>
+
+    <div class="result-score" id="resultScore">0</div>
+    <div class="result-label">总得分</div>
+
+    <div class="result-stats">
+      <div class="stat-item">
+        <div class="stat-value stat-green">12</div>
+        <div class="stat-label">答对</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value stat-red">3</div>
+        <div class="stat-label">漏掉</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value stat-blue">80%</div>
+        <div class="stat-label">正确率</div>
+      </div>
+    </div>
+
+    <div class="encourage">很不错！继续加油哦!</div>
+
+    <div class="result-btn-row">
+      <button class="btn-primary">再来一局</button>
+      <button class="btn-secondary">返回主页</button>
+    </div>
+  </div>
+</section>
+
+<div style="height:60px;"></div>
+
+<!-- ============================== Canvas 绘制脚本 ============================== -->
+<script>
+// ====== 工具函数 ======
+function darkenColor(hex, amount) {
+  const r = Math.max(0, parseInt(hex.slice(1,3), 16) - amount);
+  const g = Math.max(0, parseInt(hex.slice(3,5), 16) - amount);
+  const b = Math.max(0, parseInt(hex.slice(5,7), 16) - amount);
+  return `rgb(${r},${g},${b})`;
+}
+function lightenColor(hex, amount) {
+  const r = Math.min(255, parseInt(hex.slice(1,3), 16) + amount);
+  const g = Math.min(255, parseInt(hex.slice(3,5), 16) + amount);
+  const b = Math.min(255, parseInt(hex.slice(5,7), 16) + amount);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ====== 文字对比 ======
+(function() {
+  const c = document.getElementById('textCompare');
+  const ctx = c.getContext('2d');
+
+  // 旧：黑色描边
+  ctx.save();
+  ctx.translate(120, 60);
+  ctx.beginPath(); ctx.ellipse(0, 0, 50, 60, 0, 0, Math.PI*2);
+  ctx.fillStyle = '#FF6B6B'; ctx.fill();
+  ctx.font = 'bold 32px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 3;
+  ctx.strokeText('大', 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillText('大', 0, 0);
+  ctx.restore();
+  ctx.fillStyle = '#B2BEC3'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('黑色描边 + system-ui', 120, 110);
+
+  // 新：同色系描边 + 圆体
+  ctx.save();
+  ctx.translate(370, 60);
+  ctx.beginPath(); ctx.ellipse(0, 0, 50, 60, 0, 0, Math.PI*2);
+  ctx.fillStyle = '#FF6B6B'; ctx.fill();
+  // 暗部
+  const dg = ctx.createRadialGradient(0, 20, 10, 0, 0, 60);
+  dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(0,0,0,0.15)');
+  ctx.fillStyle = dg; ctx.fill();
+  // 高光
+  ctx.beginPath(); ctx.ellipse(-14, -18, 16, 22, -0.3, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-10, -26, 5, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
+
+  ctx.font = "bold 32px 'ZCOOL KuaiLe', cursive";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(180,40,40,0.4)'; ctx.lineWidth = 3;
+  ctx.strokeText('大', 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillText('大', 0, 0);
+  ctx.restore();
+  ctx.fillStyle = '#636E72'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('同色描边 + 圆体 + 立体', 370, 110);
+
+  // 箭头
+  ctx.fillStyle = '#B2BEC3'; ctx.font = '24px sans-serif';
+  ctx.fillText('→', 245, 60);
+})();
+
+// ====== 气球对比绘制 ======
+function drawOldBalloon(canvasId) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext('2d');
+  const colors = ['#FF6B6B', '#4ECDC4', '#A78BFA'];
+  const chars = ['大', 'cat', '月'];
+
+  colors.forEach((color, i) => {
+    const x = 75 + i * 80;
+    const y = 120;
+    const r = 45;
+
+    ctx.save(); ctx.translate(x, y);
+    // 主体
+    ctx.beginPath(); ctx.ellipse(0, 0, r*0.85, r, 0, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+    // 高光
+    ctx.beginPath(); ctx.ellipse(-r*0.25, -r*0.3, r*0.3, r*0.4, -0.3, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+    // 嘴
+    ctx.beginPath(); ctx.moveTo(-6, r-2); ctx.lineTo(6, r-2); ctx.lineTo(0, r+10);
+    ctx.fillStyle = color; ctx.fill();
+    // 线
+    ctx.beginPath(); ctx.moveTo(0, r+10); ctx.lineTo(0, r+50);
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // 文字
+    ctx.font = `bold ${chars[i].length > 1 ? 20 : 28}px system-ui`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 3;
+    ctx.strokeText(chars[i], 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillText(chars[i], 0, 0);
+    ctx.restore();
+  });
+
+  // 底部文字
+  ctx.fillStyle = '#B2BEC3'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('单色填充 · 黑色描边 · 系统字体', 150, 240);
+}
+
+function drawNewBalloon(canvasId) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext('2d');
+  const colors = ['#FF6B6B', '#4ECDC4', '#A78BFA'];
+  const chars = ['大', 'cat', '月'];
+
+  colors.forEach((color, i) => {
+    const x = 75 + i * 80;
+    const y = 120;
+    const r = 45;
+
+    ctx.save(); ctx.translate(x, y);
+
+    // 主体
+    ctx.beginPath(); ctx.ellipse(0, 0, r*0.85, r, 0, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+
+    // 暗部渐变
+    const darkGrad = ctx.createRadialGradient(0, r*0.3, r*0.1, 0, 0, r);
+    darkGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    darkGrad.addColorStop(0.7, 'rgba(0,0,0,0)');
+    darkGrad.addColorStop(1, 'rgba(0,0,0,0.18)');
+    ctx.beginPath(); ctx.ellipse(0, 0, r*0.85, r, 0, 0, Math.PI*2);
+    ctx.fillStyle = darkGrad; ctx.fill();
+
+    // 边缘描边
+    ctx.beginPath(); ctx.ellipse(0, 0, r*0.85, r, 0, 0, Math.PI*2);
+    ctx.strokeStyle = darkenColor(color, 50); ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.3; ctx.stroke(); ctx.globalAlpha = 1;
+
+    // 主高光
+    ctx.beginPath(); ctx.ellipse(-r*0.22, -r*0.28, r*0.28, r*0.38, -0.3, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+
+    // 强反光点
+    ctx.beginPath(); ctx.arc(-r*0.18, -r*0.52, r*0.1, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+
+    // 嘴
+    ctx.beginPath(); ctx.moveTo(-5, r-2); ctx.lineTo(5, r-2); ctx.lineTo(0, r+8);
+    ctx.fillStyle = darkenColor(color, 20); ctx.fill();
+
+    // 线绳
+    ctx.beginPath(); ctx.moveTo(0, r+8);
+    ctx.quadraticCurveTo(4, r+30, -2, r+50);
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // 文字 — 同色系描边
+    ctx.font = `bold ${chars[i].length > 1 ? 20 : 28}px 'ZCOOL KuaiLe', cursive`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const darkStroke = darkenColor(color, 80);
+    ctx.strokeStyle = darkStroke.replace('rgb', 'rgba').replace(')', ',0.45)');
+    ctx.lineWidth = 3;
+    ctx.strokeText(chars[i], 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillText(chars[i], 0, 0);
+
+    ctx.restore();
+  });
+
+  ctx.fillStyle = '#636E72'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('暗部渐变 · 强反光 · 同色描边 · 圆体', 150, 240);
+}
+
+drawOldBalloon('balloonOld');
+drawNewBalloon('balloonNew');
+
+// ====== 爆炸效果 ======
+(function() {
+  const c = document.getElementById('explosionCanvas');
+  const ctx = c.getContext('2d');
+
+  let balloon = { x: 250, y: 200, r: 50, color: '#FF8C42', text: '花' };
+  let particles = [];
+  let rings = [];
+  let flash = null;
+  let exploded = false;
+
+  function spawnExplosion(bx, by, color) {
+    // 粒子
+    for (let i = 0; i < 30; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 7;
+      const type = Math.random();
+      let shape = 'circle';
+      if (type > 0.6 && type <= 0.85) shape = 'rect';
+      else if (type > 0.85) shape = 'star';
+
+      const colorChoice = Math.random();
+      let pColor = color;
+      if (colorChoice > 0.7 && colorChoice <= 0.9) pColor = lightenColor(color, 60);
+      else if (colorChoice > 0.9) pColor = '#FFD93D';
+
+      particles.push({
+        x: bx, y: by,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        size: 3 + Math.random() * 6,
+        color: pColor,
+        alpha: 1,
+        life: 600 + Math.random() * 400,
+        maxLife: 1000,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.15,
+        shape,
+      });
+    }
+    // 光环
+    rings.push({ x: bx, y: by, r: 10, maxR: 80, alpha: 0.7, color });
+    // 闪光
+    flash = { x: bx, y: by, r: 5, alpha: 1 };
+  }
+
+  function drawStar(ctx, cx, cy, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a1 = (i * 72 - 90) * Math.PI / 180;
+      const a2 = ((i * 72) + 36 - 90) * Math.PI / 180;
+      ctx.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r);
+      ctx.lineTo(cx + Math.cos(a2) * r * 0.4, cy + Math.sin(a2) * r * 0.4);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    // 背景
+    const bg = ctx.createLinearGradient(0, 0, 0, c.height);
+    bg.addColorStop(0, '#5CB8E4'); bg.addColorStop(1, '#B8E4F0');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
+
+    // 气球
+    if (!exploded) {
+      ctx.save(); ctx.translate(balloon.x, balloon.y);
+      ctx.beginPath(); ctx.ellipse(0, 0, balloon.r*0.85, balloon.r, 0, 0, Math.PI*2);
+      ctx.fillStyle = balloon.color; ctx.fill();
+      const dg = ctx.createRadialGradient(0, balloon.r*0.3, 5, 0, 0, balloon.r);
+      dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(0.7, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(0,0,0,0.18)');
+      ctx.beginPath(); ctx.ellipse(0, 0, balloon.r*0.85, balloon.r, 0, 0, Math.PI*2);
+      ctx.fillStyle = dg; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-12, -16, 14, 20, -0.3, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(-8, -30, 5, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-5, balloon.r-2); ctx.lineTo(5, balloon.r-2); ctx.lineTo(0, balloon.r+8);
+      ctx.fillStyle = darkenColor(balloon.color, 20); ctx.fill();
+      ctx.font = "bold 30px 'ZCOOL KuaiLe', cursive";
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(180,80,20,0.4)'; ctx.lineWidth = 3;
+      ctx.strokeText(balloon.text, 0, 0);
+      ctx.fillStyle = '#fff'; ctx.fillText(balloon.text, 0, 0);
+      ctx.restore();
+    }
+
+    // 闪光
+    if (flash) {
+      ctx.save();
+      ctx.globalAlpha = flash.alpha;
+      ctx.beginPath(); ctx.arc(flash.x, flash.y, flash.r, 0, Math.PI*2);
+      ctx.fillStyle = 'white';
+      ctx.shadowColor = 'white'; ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.restore();
+      flash.r += 3; flash.alpha -= 0.08;
+      if (flash.alpha <= 0) flash = null;
+    }
+
+    // 光环
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const ring = rings[i];
+      ctx.save();
+      ctx.globalAlpha = ring.alpha;
+      ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI*2);
+      ctx.strokeStyle = ring.color; ctx.lineWidth = 3;
+      ctx.shadowColor = ring.color; ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.restore();
+      ring.r += 2.5; ring.alpha -= 0.02;
+      if (ring.alpha <= 0) rings.splice(i, 1);
+    }
+
+    // 粒子
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12;
+      p.life -= 16; p.rotation += p.rotSpeed;
+      const progress = 1 - p.life / p.maxLife;
+      p.alpha = Math.max(0, 1 - progress);
+      p.size *= 0.995;
+
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+
+      if (p.shape === 'circle') {
+        ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI*2); ctx.fill();
+      } else if (p.shape === 'rect') {
+        ctx.fillRect(-p.size, -p.size*0.5, p.size*2, p.size);
+      } else if (p.shape === 'star') {
+        drawStar(ctx, 0, 0, p.size);
+      }
+      ctx.restore();
+    }
+
+    // 提示文字
+    if (!exploded) {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('点击气球', balloon.x, balloon.y + balloon.r + 40);
+    } else if (particles.length === 0 && rings.length === 0) {
+      // 重置
+      setTimeout(() => { exploded = false; }, 500);
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  c.addEventListener('click', (e) => {
+    const rect = c.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (c.width / rect.width);
+    const y = (e.clientY - rect.top) * (c.height / rect.height);
+
+    if (!exploded) {
+      const dx = x - balloon.x, dy = y - balloon.y;
+      if (dx*dx/(balloon.r*0.85)**2 + dy*dy/balloon.r**2 <= 1) {
+        exploded = true;
+        spawnExplosion(balloon.x, balloon.y, balloon.color);
+      }
+    }
+  });
+
+  render();
+})();
+
+// ====== 游戏画面概念 ======
+(function() {
+  const c = document.getElementById('gameCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // 云朵数据
+  const farClouds = [{x:50,y:60,w:80},{x:200,y:40,w:60},{x:340,y:70,w:70}];
+  const nearClouds = [{x:30,y:130,w:110},{x:250,y:110,w:90},{x:380,y:150,w:100}];
+
+  // 气球
+  const balloons = [
+    {x:80, y:380, r:42, color:'#FF6B6B', text:'大', vy:-0.3, drift:0},
+    {x:200, y:300, r:48, color:'#4ECDC4', text:'人', vy:-0.25, drift:0.5},
+    {x:320, y:450, r:38, color:'#A78BFA', text:'山', vy:-0.35, drift:1},
+    {x:140, y:520, r:44, color:'#FFD93D', text:'水', vy:-0.2, drift:1.5},
+    {x:300, y:250, r:40, color:'#FF8FA3', text:'日', vy:-0.3, drift:2},
+  ];
+
+  let t = 0;
+
+  function drawCloud(x, y, w, alpha) {
+    const h = w * 0.35;
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(x, y, h*0.5, 0, Math.PI*2);
+    ctx.arc(x+w*0.25, y-h*0.2, h*0.65, 0, Math.PI*2);
+    ctx.arc(x+w*0.55, y+h*0.05, h*0.45, 0, Math.PI*2);
+    ctx.arc(x+w*0.38, y-h*0.05, h*0.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  function drawGrass() {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H-50);
+    ctx.quadraticCurveTo(W*0.15, H-70, W*0.3, H-55);
+    ctx.quadraticCurveTo(W*0.5, H-40, W*0.7, H-55);
+    ctx.quadraticCurveTo(W*0.85, H-65, W, H-45);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+
+    const gg = ctx.createLinearGradient(0, H-70, 0, H);
+    gg.addColorStop(0, '#7ED957');
+    gg.addColorStop(1, '#5CAF3C');
+    ctx.fillStyle = gg;
+    ctx.fill();
+
+    // 浅色草地高光
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H-40);
+    ctx.quadraticCurveTo(W*0.2, H-55, W*0.4, H-42);
+    ctx.quadraticCurveTo(W*0.6, H-32, W*0.8, H-40);
+    ctx.lineTo(W, H-35);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.fill();
+  }
+
+  function drawBalloon(b) {
+    const bx = b.x + Math.sin(t * 0.8 + b.drift) * 8;
+    const by = b.y;
+    const swing = Math.sin(t * 1.2 + b.drift) * 0.06;
+
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(swing);
+
+    // 线绳
+    ctx.beginPath(); ctx.moveTo(0, b.r+8);
+    ctx.quadraticCurveTo(3*Math.sin(swing*3), b.r+25, -1, b.r+40);
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+
+    // 主体
+    ctx.beginPath(); ctx.ellipse(0, 0, b.r*0.85, b.r, 0, 0, Math.PI*2);
+    ctx.fillStyle = b.color; ctx.fill();
+
+    // 暗部
+    const dg = ctx.createRadialGradient(0, b.r*0.3, 5, 0, 0, b.r);
+    dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(0.7, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(0,0,0,0.18)');
+    ctx.beginPath(); ctx.ellipse(0, 0, b.r*0.85, b.r, 0, 0, Math.PI*2);
+    ctx.fillStyle = dg; ctx.fill();
+
+    // 边缘
+    ctx.beginPath(); ctx.ellipse(0, 0, b.r*0.85, b.r, 0, 0, Math.PI*2);
+    ctx.strokeStyle = darkenColor(b.color, 40); ctx.lineWidth = 0.8; ctx.globalAlpha = 0.25;
+    ctx.stroke(); ctx.globalAlpha = 1;
+
+    // 高光
+    ctx.beginPath(); ctx.ellipse(-b.r*0.2, -b.r*0.28, b.r*0.25, b.r*0.35, -0.3, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(-b.r*0.15, -b.r*0.5, b.r*0.08, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
+
+    // 嘴
+    ctx.beginPath(); ctx.moveTo(-4, b.r-2); ctx.lineTo(4, b.r-2); ctx.lineTo(0, b.r+8);
+    ctx.fillStyle = darkenColor(b.color, 25); ctx.fill();
+
+    // 文字
+    ctx.font = `bold ${b.r*0.7}px 'ZCOOL KuaiLe', cursive`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const dk = darkenColor(b.color, 80);
+    ctx.strokeStyle = dk.replace('rgb','rgba').replace(')',',0.4)');
+    ctx.lineWidth = 2.5; ctx.strokeText(b.text, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillText(b.text, 0, 0);
+
+    ctx.restore();
+  }
+
+  function render() {
+    t += 0.016;
+    ctx.clearRect(0, 0, W, H);
+
+    // 天空
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#5CB8E4');
+    sky.addColorStop(0.5, '#87CEEB');
+    sky.addColorStop(0.85, '#B8E4F0');
+    sky.addColorStop(1, '#E8F8FF');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // 远景云
+    farClouds.forEach(fc => {
+      fc.x += 0.08;
+      if (fc.x > W + 60) fc.x = -80;
+      drawCloud(fc.x, fc.y, fc.w, 0.35);
+    });
+
+    // 近景云
+    nearClouds.forEach(nc => {
+      nc.x += 0.18;
+      if (nc.x > W + 80) nc.x = -120;
+      drawCloud(nc.x, nc.y, nc.w, 0.7);
+    });
+
+    // 草地
+    drawGrass();
+
+    // 气球
+    balloons.forEach(b => {
+      b.y += b.vy;
+      if (b.y < -60) b.y = H + 60;
+      drawBalloon(b);
+    });
+
+    // HUD — 深色风格
+    // 左上：分数
+    ctx.save();
+    roundRect(ctx, 12, 12, 90, 50, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+    ctx.font = "900 24px 'Nunito', sans-serif";
+    ctx.fillStyle = '#FFD93D'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('280', 24, 18);
+    ctx.font = "bold 11px 'Noto Sans SC', sans-serif";
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText('3x 连击', 24, 44);
+    ctx.restore();
+
+    // 右上：生命
+    ctx.save();
+    roundRect(ctx, W-100, 12, 88, 38, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('❤️❤️❤️', W-56, 31);
+    ctx.restore();
+
+    // 顶部中间：倒计时
+    ctx.save();
+    roundRect(ctx, W/2-35, 12, 70, 36, 18);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+    ctx.font = "900 18px 'Nunito', sans-serif";
+    ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('1:23', W/2, 30);
+    ctx.restore();
+
+    // 底部：麦克风（小圆点）
+    ctx.save();
+    roundRect(ctx, W-52, H-82, 40, 40, 20);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+    // 麦克风图标简化为一个圆
+    ctx.beginPath(); ctx.arc(W-32, H-62, 8, 0, Math.PI*2);
+    ctx.fillStyle = '#FF6B6B'; ctx.fill();
+    // pulse
+    ctx.beginPath(); ctx.arc(W-32, H-62, 10 + Math.sin(t*4)*3, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(255,107,107,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+
+    requestAnimationFrame(render);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+    ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+    ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+  }
+
+  render();
+})();
+
+// ====== 结算页分数滚动 ======
+(function() {
+  const el = document.getElementById('resultScore');
+  const target = 280;
+  let current = 0;
+  const duration = 1500;
+  const start = performance.now();
+
+  function tick(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    // easeOutExpo
+    const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+    current = Math.round(target * eased);
+    el.textContent = current;
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+
+  // 延迟启动，让用户滚动到结算区时能看到
+  const observer = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      current = 0;
+      requestAnimationFrame(tick);
+      observer.disconnect();
+    }
+  });
+  observer.observe(el);
+})();
+
+// ====== 装饰小气球 ======
+function drawMiniBalloon(canvasId, color) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const cx = c.width/2, cy = c.height*0.4, r = c.width*0.38;
+
+  ctx.beginPath(); ctx.ellipse(cx, cy, r*0.85, r, 0, 0, Math.PI*2);
+  ctx.fillStyle = color; ctx.fill();
+
+  const dg = ctx.createRadialGradient(cx, cy+r*0.3, 2, cx, cy, r);
+  dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(0.7, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(0,0,0,0.15)');
+  ctx.beginPath(); ctx.ellipse(cx, cy, r*0.85, r, 0, 0, Math.PI*2);
+  ctx.fillStyle = dg; ctx.fill();
+
+  ctx.beginPath(); ctx.ellipse(cx-r*0.2, cy-r*0.3, r*0.2, r*0.3, -0.3, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx-r*0.15, cy-r*0.5, r*0.08, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
+
+  ctx.beginPath(); ctx.moveTo(cx-3, cy+r-1); ctx.lineTo(cx+3, cy+r-1); ctx.lineTo(cx, cy+r+5);
+  ctx.fillStyle = darkenColor(color, 20); ctx.fill();
+
+  ctx.beginPath(); ctx.moveTo(cx, cy+r+5); ctx.lineTo(cx, c.height);
+  ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+}
+drawMiniBalloon('decorBalloon1', '#FF6B6B');
+drawMiniBalloon('decorBalloon2', '#5CB8E4');
+
+// 装饰气球飘动动画
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes floatDecor {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-10px) rotate(5deg); }
+  }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>
